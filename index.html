@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FIFA 2026</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         :root {
             --primary: #6366f1;
             --secondary: #a855f7;
@@ -201,11 +205,12 @@
 
         #active-group-display {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: 25px;
             justify-content: center;
             min-height: 400px;
             perspective: 1000px;
+            width: 100%;
         }
 
         .group-card-expanded {
@@ -239,7 +244,7 @@
         /* Glass Cards */
         .groups-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
             gap: 25px;
         }
 
@@ -282,6 +287,18 @@
             margin: 0;
             padding-right: 80px;
             zoom: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                padding: 0 1rem 1rem 1rem;
+            }
+            header {
+                padding: 1.5rem 1rem 1rem 1rem;
+            }
+            .group-card {
+                padding: 1rem;
+            }
         }
 
         @media (min-width: 1600px) {
@@ -1249,14 +1266,14 @@
                     let matchesHtml = '';
                     groupMatches[id].forEach((m, idx) => {
                         matchesHtml += `
-                            <div class="group-match-row" style="display:grid; grid-template-columns: 1fr 100px 1fr; align-items:center; padding:8px; background:rgba(255,255,255,0.02); border-radius:8px; margin-bottom:6px; border:1px solid var(--glass-border);">
-                                <span style="font-size:0.75rem; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${teams[m.t1].name}</span>
-                                <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-                                    <input type="number" id="score-${id}-${idx}-1" min="0" class="score-input" value="${m.s1 !== null ? m.s1 : ''}" placeholder="-" onchange="updateGroupScore('${id}', ${idx}, 1, this.value)" style="width:28px; height:24px; font-size:0.8rem; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:white; text-align:center; border-radius:4px;">
+                            <div class="group-match-row" style="display:grid; grid-template-columns: 1fr 90px 1fr; align-items:center; padding:8px; background:rgba(255,255,255,0.02); border-radius:8px; margin-bottom:6px; border:1px solid var(--glass-border);">
+                                <span style="font-size:0.75rem; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${teams[m.t1].name}">${teams[m.t1].name}</span>
+                                <div style="display:flex; align-items:center; justify-content:center; gap:4px;">
+                                    <input type="number" id="score-${id}-${idx}-1" min="0" class="score-input" value="${m.s1 !== null ? m.s1 : ''}" placeholder="-" onchange="updateGroupScore('${id}', ${idx}, 1, this.value)" style="width:26px; height:24px; font-size:0.8rem; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:white; text-align:center; border-radius:4px;">
                                     <span style="font-weight:bold; color:var(--text-dim);">:</span>
-                                    <input type="number" id="score-${id}-${idx}-2" min="0" class="score-input" value="${m.s2 !== null ? m.s2 : ''}" placeholder="-" onchange="updateGroupScore('${id}', ${idx}, 2, this.value)" style="width:28px; height:24px; font-size:0.8rem; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:white; text-align:center; border-radius:4px;">
+                                    <input type="number" id="score-${id}-${idx}-2" min="0" class="score-input" value="${m.s2 !== null ? m.s2 : ''}" placeholder="-" onchange="updateGroupScore('${id}', ${idx}, 2, this.value)" style="width:26px; height:24px; font-size:0.8rem; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:white; text-align:center; border-radius:4px;">
                                 </div>
-                                <span style="font-size:0.75rem; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${teams[m.t2].name}</span>
+                                <span style="font-size:0.75rem; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${teams[m.t2].name}">${teams[m.t2].name}</span>
                             </div>
                         `;
                     });
