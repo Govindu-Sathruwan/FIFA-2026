@@ -56,6 +56,8 @@
             align-items: center;
             position: relative;
             z-index: 1000;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         header h1 {
@@ -67,6 +69,12 @@
             gap: 15px;
             letter-spacing: -1.5px;
             text-transform: uppercase;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .btn-primary {
@@ -105,21 +113,26 @@
         }
 
         .tabs {
-            display: inline-flex;
+            display: flex;
             background: var(--glass);
             padding: 4px;
             border-radius: 12px;
             border: 1px solid var(--glass-border);
             margin-bottom: 2rem;
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
         }
 
         .tab {
-            padding: 0.6rem 1.8rem;
+            padding: 0.6rem 1.2rem;
             cursor: pointer;
             border-radius: 8px;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             font-weight: 600;
             color: var(--text-dim);
+            white-space: nowrap;
+            font-size: 0.9rem;
         }
 
         .tab.active {
@@ -295,9 +308,41 @@
             }
             header {
                 padding: 1.5rem 1rem 1rem 1rem;
+                justify-content: center;
+                text-align: center;
+            }
+            header h1 {
+                font-size: 1.8rem;
+                justify-content: center;
+                width: 100%;
+            }
+            .nav-buttons {
+                justify-content: center;
+                width: 100%;
+            }
+            .group-selector-area {
+                height: 300px;
+                padding: 10px;
+                border-radius: 20px;
+            }
+            .group-orb {
+                width: 50px;
+                height: 50px;
+                font-size: 1rem;
+            }
+            .group-orb::after {
+                font-size: 0.4rem;
+                bottom: -14px;
             }
             .group-card {
                 padding: 1rem;
+            }
+            .bracket-container {
+                padding: 10px;
+            }
+            .knockout-layout {
+                zoom: 0.6;
+                padding-right: 20px;
             }
         }
 
@@ -574,9 +619,30 @@
             color: white;
             padding: 30px;
             max-width: 600px;
-            width: 90%;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
             position: relative;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 480px) {
+            .modal {
+                padding: 20px 15px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .schedule-item {
+                grid-template-columns: 70px 60px 1fr;
+                font-size: 0.75rem;
+            }
+            .schedule-item .location {
+                display: none;
+            }
+            .schedule-header div:last-child {
+                display: none;
+            }
         }
 
         .modal-close {
@@ -731,14 +797,14 @@
             <span>⚽</span>
             <span style="background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">FIFA 2026</span>
         </h1>
-        <div class="nav-buttons">
-            <button class="btn-primary" onclick="resetTournament()" style="background: linear-gradient(135deg, #ef4444, #991b1b); margin-right: 10px;">
-                Reset All
-            </button>
-            <button class="btn-primary" onclick="toggleSchedule()">
-                Match Schedule
-            </button>
-        </div>
+            <div class="nav-buttons">
+                <button class="btn-primary" onclick="resetTournament()" style="background: linear-gradient(135deg, #ef4444, #991b1b);">
+                    Reset All
+                </button>
+                <button class="btn-primary" onclick="toggleSchedule()">
+                    Schedule
+                </button>
+            </div>
     </header>
 
     <main>
@@ -1213,26 +1279,26 @@
                 });
 
                 // Prepare table content
-                let tableRowsHtml = '';
-                sortedTeamIds.forEach((teamId, idx) => {
-                    const team = teams[teamId];
-                    const stats = team.stats;
-                    const isAdvancing = idx < 2;
-                    const played = stats.wins + stats.draws + stats.losses;
-                    
-                    tableRowsHtml += `
-                        <tr style="border-bottom:1px solid rgba(255,255,255,0.03); cursor:pointer;" onclick="showTeamDetail('${teamId}')">
-                            <td style="padding:10px 0; display:flex; align-items:center; gap:10px;">
-                                <span style="font-size:0.7rem; width:12px; color:var(--text-dim);">${idx + 1}</span>
-                                <img src="https://flagcdn.com/w40/${team.code}.png" style="width:20px; height:14px; object-fit:cover; border-radius:2px;">
-                                <span style="font-size:0.85rem; font-weight:${isAdvancing ? '700' : '400'};">${team.name} <i style="font-size:0.7rem; opacity:0.6;">ℹ️</i></span>
-                            </td>
-                            <td style="text-align:center; font-size:0.8rem;">${played}</td>
-                            <td style="text-align:center; font-size:0.8rem; color:${stats.gd >= 0 ? 'var(--text-main)' : '#ef4444'}">${stats.gd > 0 ? '+' : ''}${stats.gd}</td>
-                            <td style="text-align:center; font-size:0.9rem; font-weight:800; color:${isAdvancing ? 'var(--primary)' : 'var(--text-main)'}">${stats.points}</td>
-                        </tr>
-                    `;
-                });
+                    let tableRowsHtml = '';
+                    sortedTeamIds.forEach((teamId, idx) => {
+                        const team = teams[teamId];
+                        const stats = team.stats;
+                        const isAdvancing = idx < 2;
+                        const played = stats.wins + stats.draws + stats.losses;
+                        
+                        tableRowsHtml += `
+                            <tr style="border-bottom:1px solid rgba(255,255,255,0.03); cursor:pointer;" onclick="showTeamDetail('${teamId}')">
+                                <td style="padding:10px 0; display:flex; align-items:center; gap:6px; min-width: 0;">
+                                    <span style="font-size:0.7rem; width:12px; color:var(--text-dim); flex-shrink:0;">${idx + 1}</span>
+                                    <img src="https://flagcdn.com/w40/${team.code}.png" style="width:18px; height:12px; object-fit:cover; border-radius:1px; flex-shrink:0;">
+                                    <span style="font-size:0.8rem; font-weight:${isAdvancing ? '700' : '400'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${team.name}</span>
+                                </td>
+                                <td style="text-align:center; font-size:0.75rem;">${played}</td>
+                                <td style="text-align:center; font-size:0.75rem; color:${stats.gd >= 0 ? 'var(--text-main)' : '#ef4444'}">${stats.gd > 0 ? '+' : ''}${stats.gd}</td>
+                                <td style="text-align:center; font-size:0.85rem; font-weight:800; color:${isAdvancing ? 'var(--primary)' : 'var(--text-main)'}">${stats.points}</td>
+                            </tr>
+                        `;
+                    });
 
                 let card = existingCards[id];
                 if (card) {
