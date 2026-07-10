@@ -1037,6 +1037,47 @@
             102: { next: 103, pos: 't2' }
         };
 
+        function syncKnockoutProgression() {
+            Object.keys(progression)
+                .map(id => Number(id))
+                .sort((a, b) => a - b)
+                .forEach(mId => {
+                    const match = knockoutMatches[mId];
+                    const nextMatchInfo = progression[mId];
+                    const nextMatch = knockoutMatches[nextMatchInfo.next];
+                    const winnerId = match.winner || null;
+                    const currentTeamId = nextMatch[nextMatchInfo.pos];
+
+                    if (currentTeamId !== winnerId) {
+                        nextMatch[nextMatchInfo.pos] = winnerId;
+                        if (nextMatch.winner) {
+                            const removedWinner = nextMatch.winner;
+                            nextMatch.winner = null;
+                            clearTeamProgression(nextMatchInfo.next, removedWinner);
+                        }
+                    }
+                });
+
+            Object.keys(thirdPlaceProgression)
+                .map(id => Number(id))
+                .forEach(mId => {
+                    const match = knockoutMatches[mId];
+                    const nextMatchInfo = thirdPlaceProgression[mId];
+                    const nextMatch = knockoutMatches[nextMatchInfo.next];
+                    const loserId = match.winner ? (match.winner === match.t1 ? match.t2 : match.t1) : null;
+                    const currentTeamId = nextMatch[nextMatchInfo.pos];
+
+                    if (currentTeamId !== loserId) {
+                        nextMatch[nextMatchInfo.pos] = loserId;
+                        if (nextMatch.winner) {
+                            const removedWinner = nextMatch.winner;
+                            nextMatch.winner = null;
+                            clearTeamProgression(nextMatchInfo.next, removedWinner);
+                        }
+                    }
+                });
+        }
+
         // State Management
         function saveState() {
             const state = {
@@ -1055,6 +1096,7 @@
                     // though here we just overwrite for simplicity since these are constants/let)
                     Object.assign(groupMatches, state.groupMatches);
                     Object.assign(knockoutMatches, state.knockoutMatches);
+                    syncKnockoutProgression();
                 } catch (e) {
                     console.error("Error loading state", e);
                 }
