@@ -989,6 +989,9 @@
             101: { round: 'SF', t1: null, t2: null, s1: null, s2: null, winner: null, label: 'Winner 97 vs Winner 98', date: '15 July', time: '12:30 AM', loc: 'Dallas' },
             102: { round: 'SF', t1: null, t2: null, s1: null, s2: null, winner: null, label: 'Winner 99 vs Winner 100', date: '16 July', time: '12:30 AM', loc: 'Atlanta' },
 
+            // Third Place
+            103: { round: '3P', t1: null, t2: null, s1: null, s2: null, winner: null, label: 'Loser 101 vs Loser 102', date: '19 July', time: '12:30 AM', loc: 'Dallas' },
+
             // Final
             104: { round: 'F', t1: null, t2: null, s1: null, s2: null, winner: null, label: 'Winner 101 vs Winner 102', date: '20 July', time: '12:30 AM', loc: 'New York' },
         };
@@ -1013,10 +1016,10 @@
             // R16 to QF
             89: { next: 97, pos: 't1' },
             90: { next: 97, pos: 't2' },
-            93: { next: 98, pos: 't1' },
-            94: { next: 98, pos: 't2' },
-            91: { next: 99, pos: 't1' },
-            92: { next: 99, pos: 't2' },
+            93: { next: 99, pos: 't1' },
+            94: { next: 99, pos: 't2' },
+            91: { next: 98, pos: 't1' },
+            92: { next: 98, pos: 't2' },
             95: { next: 100, pos: 't1' },
             96: { next: 100, pos: 't2' },
             // QF to SF
@@ -1027,6 +1030,11 @@
             // SF to Final
             101: { next: 104, pos: 't1' },
             102: { next: 104, pos: 't2' }
+        };
+
+        const thirdPlaceProgression = {
+            101: { next: 103, pos: 't1' },
+            102: { next: 103, pos: 't2' }
         };
 
         // State Management
@@ -1402,6 +1410,7 @@
                     <div class="center-stage">
                         <div class="world-champions-title">World Champions</div>
                         <div id="final-match-container"></div>
+                        <div id="third-place-match-container" style="margin-top: 22px;"></div>
                     </div>
                     <div class="bracket-side" id="right-bracket-side"></div>
                 </div>
@@ -1427,6 +1436,7 @@
             
             // Render Final
             renderBracketMatch(104, document.getElementById('final-match-container'), true);
+            renderBracketMatch(103, document.getElementById('third-place-match-container'));
         }
 
         function renderSlideSide(containerId, matchMap, dir) {
@@ -1589,7 +1599,10 @@
             
             const match = knockoutMatches[mId];
             const nextMatchInfo = progression[mId];
+            const thirdPlaceInfo = thirdPlaceProgression[mId];
             const previousWinner = match.winner;
+            const previousLoser = match.t1 === previousWinner ? match.t2 : match.t1;
+            const nextLoser = match.t1 === teamId ? match.t2 : match.t1;
 
             if (previousWinner === teamId) {
                 // Toggling off the current winner
@@ -1601,6 +1614,12 @@
                         nextMatch[nextMatchInfo.pos] = null;
                     }
                 }
+                if (thirdPlaceInfo && nextLoser) {
+                    const thirdPlaceMatch = knockoutMatches[thirdPlaceInfo.next];
+                    if (thirdPlaceMatch[thirdPlaceInfo.pos] === nextLoser) {
+                        thirdPlaceMatch[thirdPlaceInfo.pos] = null;
+                    }
+                }
             } else {
                 // Changing or setting new winner
                 if (previousWinner && nextMatchInfo) {
@@ -1609,11 +1628,23 @@
                         clearTeamProgression(nextMatchInfo.next, previousWinner);
                     }
                 }
+
+                if (previousWinner && thirdPlaceInfo && previousLoser) {
+                    const thirdPlaceMatch = knockoutMatches[thirdPlaceInfo.next];
+                    if (thirdPlaceMatch[thirdPlaceInfo.pos] === previousLoser) {
+                        thirdPlaceMatch[thirdPlaceInfo.pos] = null;
+                    }
+                }
                 
                 match.winner = teamId;
                 if (nextMatchInfo) {
                     const nextMatch = knockoutMatches[nextMatchInfo.next];
                     nextMatch[nextMatchInfo.pos] = teamId;
+                }
+
+                if (thirdPlaceInfo && nextLoser) {
+                    const thirdPlaceMatch = knockoutMatches[thirdPlaceInfo.next];
+                    thirdPlaceMatch[thirdPlaceInfo.pos] = nextLoser;
                 }
             }
 
@@ -1624,8 +1655,18 @@
 
         function clearTeamProgression(mId, teamId) {
             const match = knockoutMatches[mId];
-            if (match.winner === teamId) {
+            const removedWinner = match.winner;
+            if (removedWinner === teamId) {
                 match.winner = null;
+
+                const thirdPlaceInfo = thirdPlaceProgression[mId];
+                if (thirdPlaceInfo) {
+                    const loserId = match.t1 === removedWinner ? match.t2 : match.t1;
+                    const thirdPlaceMatch = knockoutMatches[thirdPlaceInfo.next];
+                    if (thirdPlaceMatch[thirdPlaceInfo.pos] === loserId) {
+                        thirdPlaceMatch[thirdPlaceInfo.pos] = null;
+                    }
+                }
             }
             
             const nextMatchInfo = progression[mId];
@@ -1746,6 +1787,7 @@
                 'R16': 'Round of 16',
                 'QF': 'Quarter-finals',
                 'SF': 'Semi-finals',
+                '3P': 'Third Place',
                 'F': 'Final'
             };
 
